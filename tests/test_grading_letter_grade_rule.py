@@ -14,7 +14,7 @@ EXPECTED_VALID_GRADES = ["A", "A-", "B+", "B", "B-", "C+", "C", "D", "F"]
 
 
 @pytest.mark.parametrize("letter_grade", ["Z", "PASS"])
-def test_post_grade_rejects_letter_grade_outside_valid_grades(letter_grade):
+def test_REQ_003_post_grade_rejects_letter_grade_outside_valid_grades(letter_grade):
     """The error type and message are pinned to the current implementation.
 
     If app/services/grading.py changes either, update this test deliberately.
@@ -29,7 +29,7 @@ def test_post_grade_rejects_letter_grade_outside_valid_grades(letter_grade):
 
 
 @pytest.mark.parametrize("letter_grade", EXPECTED_VALID_GRADES)
-def test_post_grade_accepts_letter_grade_in_valid_grades(letter_grade):
+def test_REQ_004_post_grade_accepts_letter_grade_in_valid_grades(letter_grade):
     assert set(EXPECTED_VALID_GRADES) == set(VALID_GRADES)
     assert len(EXPECTED_VALID_GRADES) == len(VALID_GRADES)
     grades: dict[tuple[str, str], GradeRecord] = {}
@@ -46,10 +46,19 @@ def test_post_grade_accepts_letter_grade_in_valid_grades(letter_grade):
 # VALID_GRADES check. Whether case/whitespace variants should be accepted or
 # rejected is tracked in the open gap on rule 9df295af-4.
 @pytest.mark.parametrize(("letter_grade", "stored_grade"), [("b+", "B+"), (" a ", "A")])
-def test_post_grade_variant_letter_grade_behaviour_is_pinned(letter_grade, stored_grade):
+def test_REQ_005_post_grade_variant_letter_grade_behaviour_is_pinned(letter_grade, stored_grade):
     grades: dict[tuple[str, str], GradeRecord] = {}
 
     record = post_grade(grades, STUDENT_ID, COURSE_CODE, letter_grade)
 
     assert record.letter_grade == stored_grade
     assert grades == {(STUDENT_ID, COURSE_CODE): record}
+
+
+def test_qa_round_two_empty_grade():
+    grades: dict[tuple[str, str], GradeRecord] = {}
+
+    with pytest.raises(GradingError):
+        post_grade(grades, STUDENT_ID, COURSE_CODE, "")
+
+    assert grades == {}
