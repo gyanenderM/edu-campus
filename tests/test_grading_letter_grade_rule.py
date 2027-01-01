@@ -62,3 +62,12 @@ def test_qa_round_two_empty_grade():
         post_grade(grades, STUDENT_ID, COURSE_CODE, "")
 
     assert grades == {}
+
+
+def test_qa_round_three_none_grade():
+    grades: dict[tuple[str, str], GradeRecord] = {}
+
+    with pytest.raises(GradingError):
+        post_grade(grades, STUDENT_ID, COURSE_CODE, "Z")
+
+    assert grades == {}
